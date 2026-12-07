@@ -1453,6 +1453,7 @@ build_deb(){
     sed -i 's@^\tdh_install $@&\n\t# Ensure private libs can find each other at runtime\n\tfor lib in debian/percona-mysql-shell$(PRODUCT_SUFFIX)/usr/lib/mysqlsh/lib*.so*; do \\\n\t  [ -f "$$lib" ] \&\& [ ! -L "$$lib" ] \&\& ! readelf -d "$$lib" 2>/dev/null | grep -qE '"'"'R(UN)?PATH'"'"' \&\& patchelf --debug --set-rpath '"'"'$$ORIGIN'"'"' "$$lib" || true; \\\n\tdone@' debian/rules
     #sed -i 's|override_dh_install:|\tcp -a -v /usr/local/lib/libgmock* debian/tmp/usr/lib/mysqlsh\n\noverride_dh_install:|' debian/rules
     #sed -i 's|override_dh_install:|\tcp -a -v /opt/antlr4/usr/local/lib/libg* debian/tmp/usr/lib/mysqlsh\n\noverride_dh_install:|' debian/rules
+    sed -i 's@^\tdh_install $@\tfind debian/tmp -type d -name __pycache__ -prune -exec rm -rf {} +\n&@' debian/rules
     sed -i 's:, libprotobuf-dev, protobuf-compiler::' debian/control
     grep -r "Werror" * | awk -F ':' '{print $1}' | sort | uniq | xargs sed -i 's/-Werror/-Wno-error/g'
     dch -b -m -D "$DEBIAN_VERSION" --force-distribution -v "${VERSION}-${RELEASE}-${DEB_RELEASE}.${DEBIAN_VERSION}" 'Update distribution'
@@ -1624,6 +1625,7 @@ build_tarball(){
     patchelf --debug --set-rpath '$ORIGIN' lib/mysqlsh/libabsl_*
     ln -s bin libexec
     cd ..
+    find ${NAME}-${VERSION}-linux-${ARCH}-glibc${GLIBC_VERSION} -type d -name __pycache__ -prune -exec rm -rf {} +
     tar -zcvf ${NAME}-${VERSION}-linux-${ARCH}-glibc${GLIBC_VERSION}.tar.gz ${NAME}-${VERSION}-linux-${ARCH}-glibc${GLIBC_VERSION}
     mkdir -p ${WORKDIR}/${DIRNAME}
     mkdir -p ${CURDIR}/${DIRNAME}
